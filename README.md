@@ -14,7 +14,6 @@ version that every repository pins.
 | `portainer` | Portainer CE in Docker Compose, optionally connected to Kubernetes |
 | `syncthing` | Syncthing in a Docker container |
 | `tailscale` | Tailscale in a Docker container that joins the host to the tailnet |
-| `users` | Local accounts with SSH keys and a shared supplementary group |
 | `vcluster` | A vcluster in a namespace of a host cluster, e.g. as a target of `krkn` |
 | `zsh` | zsh with oh-my-zsh, plugins and oh-my-posh for one account |
 

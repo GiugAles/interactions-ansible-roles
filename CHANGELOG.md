@@ -4,6 +4,7 @@
 
 - `krkn` and `vcluster`, moved from pitas-hs25-group10. `vcluster_name` defaults to `vcluster`, and
   `krkn_console_ingress_enabled` to `false`
+- **Breaking:** `users` is gone. Only EvoMAS used it, so it moved to the evomas repository
 
 ## v0.1.0 (2026-11-15)
 
