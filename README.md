@@ -8,7 +8,6 @@ version that every repository pins.
 
 | Role | What it does |
 | --- | --- |
-| `aiopslab` | Runs AIOpsLab experiments against a k3s or kind cluster from a Docker container |
 | `krkn` | The krkn chaos engineering operator, its console and `krknctl`, with the clusters it attacks |
 | `minikube_shared` | Keeps one minikube cluster of one account up and its kubeconfig current |
 | `portainer` | Portainer CE in Docker Compose, optionally connected to Kubernetes |
