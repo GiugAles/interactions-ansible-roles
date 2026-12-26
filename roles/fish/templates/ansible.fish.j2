@@ -1,0 +1,19 @@
+# Managed by Ansible -- put your own settings in ~/.config/fish/config.fish
+{% if fish_enable_ohmyposh | bool %}
+
+if not contains {{ fish_ohmyposh_install_dir }} $PATH
+    set -gx PATH {{ fish_ohmyposh_install_dir }} $PATH
+end
+
+if status is-interactive
+    oh-my-posh init fish --config {{ fish_ohmyposh_theme }} | source
+end
+{% endif %}
+{% if fish_aliases | length > 0 %}
+
+{{ fish_aliases | trim }}
+{% endif %}
+{% if fish_custom_config | length > 0 %}
+
+{{ fish_custom_config | trim }}
+{% endif %}

@@ -8,8 +8,10 @@ version that every repository pins.
 
 | Role | What it does |
 | --- | --- |
+| `fish` | fish for one account, optionally with oh-my-posh |
 | `krkn` | The krkn chaos engineering operator, its console and `krknctl`, with the clusters it attacks |
 | `minikube_shared` | Keeps one minikube cluster of one account up and its kubeconfig current |
+| `oh_my_posh` | oh-my-posh and its Nerd Font for one account; `zsh` and `fish` include it |
 | `portainer` | Portainer CE in Docker Compose, optionally connected to Kubernetes |
 | `syncthing` | Syncthing in a Docker container |
 | `tailscale` | Tailscale in a Docker container that joins the host to the tailnet |

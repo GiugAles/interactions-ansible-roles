@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: MIT-0
+---
+# tasks file for fish
+
+- name: Install fish
+  ansible.builtin.package:
+    name: fish
+    state: present
+  become: true
+
+- name: Install oh-my-posh
+  ansible.builtin.include_role:
+    name: interactions.roles.oh_my_posh
+  vars:
+    oh_my_posh_user: "{{ fish_user }}"
+    oh_my_posh_user_home: "{{ fish_user_home }}"
+    oh_my_posh_install_dir: "{{ fish_ohmyposh_install_dir }}"
+    oh_my_posh_install_fonts: "{{ fish_install_fonts }}"
+  when: fish_enable_ohmyposh | bool
+
+- name: Create the fish configuration directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ fish_user }}"
+    group: "{{ fish_user }}"
+    mode: "0755"
+  become: true
+  loop:
+    - "{{ fish_user_home }}/.config"
+    - "{{ fish_user_home }}/.config/fish"
+    - "{{ fish_user_home }}/.config/fish/conf.d"
+
+# fish reads conf.d before config.fish, so the account's own config.fish stays
+# untouched and has the last word.
+- name: Configure fish
+  ansible.builtin.template:
+    src: ansible.fish.j2
+    dest: "{{ fish_user_home }}/.config/fish/conf.d/ansible.fish"
+    owner: "{{ fish_user }}"
+    group: "{{ fish_user }}"
+    mode: "0644"
+  become: true
+
+- name: Make fish the login shell
+  ansible.builtin.user:
+    name: "{{ fish_user }}"
+    shell: /usr/bin/fish
+  become: true
+  when: fish_set_login_shell | bool
+  notify: Notify fish login shell

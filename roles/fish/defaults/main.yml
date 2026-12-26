@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT-0
+---
+# defaults file for fish
+
+# Account to configure fish for
+fish_user: "{{ ansible_user | default('root') }}"
+fish_user_home: "{{ '/root' if fish_user == 'root' else '/home/' ~ fish_user }}"
+
+# Make fish the login shell; turn it off when another shell role does that
+fish_set_login_shell: true
+
+# oh-my-posh configuration
+fish_enable_ohmyposh: false
+# oh_my_posh_theme sets the theme of every shell at once
+fish_ohmyposh_theme: "{{ oh_my_posh_theme | default('jandedobbeleer') }}"
+fish_ohmyposh_install_dir: "{{ fish_user_home }}/.local/bin"
+fish_install_fonts: true
+
+# Aliases, in fish syntax
+fish_aliases: ""
+
+# Further configuration, in fish syntax
+fish_custom_config: ""
