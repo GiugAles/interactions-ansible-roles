@@ -1,0 +1,37 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Use the alias, the custom configuration and the prompt in an interactive zsh
+      ansible.builtin.command:
+        argv:
+          - su
+          - tester
+          - -c
+          - zsh -ic 'hi; echo $CUSTOM; echo $POSH_CONFIG; whence -w _omp_precmd; whence -w _zsh_autosuggest_start'
+      register: verify_zsh
+      changed_when: false
+      failed_when: >-
+        verify_zsh.rc != 0
+        or 'hi-zsh' not in verify_zsh.stdout_lines
+        or 'custom-zsh' not in verify_zsh.stdout_lines
+        or 'night-owl' not in verify_zsh.stdout
+        or '_omp_precmd: function' not in verify_zsh.stdout_lines
+        or '_zsh_autosuggest_start: function' not in verify_zsh.stdout_lines
+
+    - name: Read the accounts
+      ansible.builtin.getent:
+        database: passwd
+
+    - name: Check the login shells
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.getent_passwd.tester[5] == '/bin/zsh'
+          - ansible_facts.getent_passwd.other[5] == '/bin/bash'
+
+    - name: Check that oh-my-posh is only installed where it was asked for
+      ansible.builtin.stat:
+        path: /home/other/.local/bin/oh-my-posh
+      register: verify_other
+      failed_when: verify_other.stat.exists

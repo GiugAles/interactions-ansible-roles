@@ -1,0 +1,16 @@
+[project]
+name = "interactions-ansible-roles"
+version = "0.2.0"
+description = "Development tools for the interactions.roles collection"
+requires-python = ">=3.12"
+
+[dependency-groups]
+dev = [
+    "ansible>=14",
+    "ansible-lint>=26",
+    "molecule>=26",
+    "molecule-plugins[docker]>=26",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,7 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    - role: interactions.roles.oh_my_posh
+      oh_my_posh_user: tester

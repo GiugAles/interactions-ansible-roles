@@ -1,0 +1,31 @@
+---
+# Shared by every scenario in extensions/molecule/
+driver:
+  name: docker
+platforms:
+  - name: ${MOLECULE_SCENARIO_NAME}-ubuntu2404
+    image: ubuntu:24.04
+    pre_build_image: true
+    command: sleep infinity
+  # The Pis run Debian on ARM64; see "Test" in README.md for running it that way
+  - name: ${MOLECULE_SCENARIO_NAME}-debian13
+    image: debian:trixie
+    platform: ${MOLECULE_DEBIAN_PLATFORM:-linux/amd64}
+    pre_build_image: true
+    command: sleep infinity
+  - name: ${MOLECULE_SCENARIO_NAME}-arch
+    image: archlinux:latest
+    pre_build_image: true
+    command: sleep infinity
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      interpreter_python: auto_silent
+  env:
+    # Links to the working copy; without it Ansible uses an installed release
+    ANSIBLE_COLLECTIONS_PATH: ${MOLECULE_SCENARIO_DIRECTORY}/../shared/collections
+  playbooks:
+    prepare: ../shared/prepare.yml
+verifier:
+  name: ansible

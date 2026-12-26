@@ -59,7 +59,34 @@ Try a change before tagging it by installing the working copy over the pinned ve
 ansible-galaxy collection install --force /path/to/interactions-ansible-roles
 ```
 
-Run `ansible-lint` in the root before every commit. A release is a tag `vX.Y.Z` that matches `version` in
+### Test
+
+`fish`, `oh_my_posh` and `zsh` have [Molecule](https://docs.ansible.com/projects/molecule/) scenarios. They need
+Docker and [uv](https://docs.astral.sh/uv/), and run the working copy on Ubuntu 24.04, Debian 13 and Arch:
+
+```shell
+cd extensions
+uv run molecule test -s fish      # all steps, then remove the containers
+uv run molecule converge -s fish  # keep the containers, to look around with `molecule login`
+```
+
+Always go through `uv run`: Molecule starts the first `ansible-playbook` on the `PATH`.
+
+Debian runs on x86-64 unless told otherwise. To test for the Raspberry Pis on such a machine, install QEMU's
+binfmt support once and select ARM64:
+
+```shell
+docker run --privileged --rm tonistiigi/binfmt --install arm64
+MOLECULE_DEBIAN_PLATFORM=linux/arm64 uv run molecule test -s fish
+```
+
+A new scenario needs a `molecule.yml`, `converge.yml` and `verify.yml` in `extensions/molecule/<role>/`. The
+platforms are shared, in `.config/molecule/config.yml`.
+
+### Release
+
+Run `uv run ansible-lint` in the root before every commit. Leave out `--offline`: with it, ansible-lint prefers a
+release installed in `~/.ansible` over the working copy. A release is a tag `vX.Y.Z` that matches `version` in
 `galaxy.yml`.
 
 ## Origin

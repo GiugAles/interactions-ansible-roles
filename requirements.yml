@@ -1,0 +1,5 @@
+---
+# For ansible-lint, which installs it: portainer and tailscale depend on it
+roles:
+  - name: geerlingguy.docker
+    version: 8.0.0

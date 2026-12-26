@@ -1,0 +1,17 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    oh_my_posh_theme: night-owl
+  roles:
+    - role: interactions.roles.zsh
+      zsh_user: tester
+      zsh_enable_ohmyposh: true
+      zsh_install_fonts: false
+      zsh_aliases: alias hi='echo hi-zsh'
+      zsh_custom_config: export CUSTOM=custom-zsh
+    # Neither the prompt nor the login shell
+    - role: interactions.roles.zsh
+      zsh_user: other
+      zsh_set_login_shell: false

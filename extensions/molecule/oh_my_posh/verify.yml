@@ -1,0 +1,20 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Render a prompt as the account
+      ansible.builtin.command:
+        argv: [su, tester, -c, "/home/tester/.local/bin/oh-my-posh print primary --config night-owl --shell zsh"]
+      register: verify_prompt
+      changed_when: false
+      # The colour of the first segment of night-owl; the fallback theme lacks it
+      failed_when: verify_prompt.rc != 0 or '33;199;168' not in verify_prompt.stdout
+
+    - name: Look for the font
+      ansible.builtin.find:
+        paths: /home/tester/.local/share/fonts
+        patterns: "Meslo*"
+        recurse: true
+      register: verify_fonts
+      failed_when: verify_fonts.matched == 0

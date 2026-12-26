@@ -24,3 +24,11 @@ issues: https://github.com/GiugAles/interactions-ansible-roles/issues
 build_ignore:
   - .gitignore
   - "*.tar.gz"
+  - .ansible
+  - .config
+  - .venv
+  - ansible.cfg
+  - extensions
+  - pyproject.toml
+  - requirements.yml
+  - uv.lock

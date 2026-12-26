@@ -1,0 +1,17 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    oh_my_posh_theme: night-owl
+  roles:
+    - role: interactions.roles.fish
+      fish_user: tester
+      fish_enable_ohmyposh: true
+      fish_install_fonts: false
+      fish_aliases: alias hi 'echo hi-fish'
+      fish_custom_config: set -gx CUSTOM custom-fish
+    # Neither the prompt nor the login shell
+    - role: interactions.roles.fish
+      fish_user: other
+      fish_set_login_shell: false
