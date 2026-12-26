@@ -19,6 +19,8 @@
   ansible.builtin.include_tasks: lmstudio.yml
   when: agent_tools_lmstudio | bool
 
+# For GPU containers that come later; this role starts none. Ollama and LM Studio
+# run natively here and only need the NVIDIA driver.
 - name: Install the NVIDIA Container Toolkit
   ansible.builtin.include_tasks: nvidia_container_toolkit.yml
   when: agent_tools_nvidia_container_toolkit | bool

@@ -36,6 +36,9 @@ It starts no server and downloads no model: `lms daemon up`, `lms get <model>`, 
 
 ## NVIDIA Container Toolkit
 
+It is installed to prepare the host for GPU containers that come later. The role starts no containers, and
+LM Studio does not need the toolkit: run natively, it only needs the NVIDIA driver.
+
 Installed from NVIDIA's apt repository on Debian and Ubuntu, and from `extra` on Arch and CachyOS. The
 driver is not installed. If Docker is there, the role runs `nvidia-ctk runtime configure` and restarts Docker,
 so install Docker **before** this role. `geerlingguy.docker` overwrites `/etc/docker/daemon.json` when
