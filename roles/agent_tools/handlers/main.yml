@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT-0
+---
+# handlers file for agent_tools
+
+- name: Restart Docker for the NVIDIA runtime
+  ansible.builtin.systemd_service:
+    name: docker
+    state: restarted
+  become: true
+  # Containers, as in the tests, have no systemd
+  when: ansible_facts.service_mgr == 'systemd'

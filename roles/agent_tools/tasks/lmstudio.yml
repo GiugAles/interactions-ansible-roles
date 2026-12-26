@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT-0
+---
+- name: Install the libraries LM Studio needs
+  ansible.builtin.package:
+    name: "{{ ['libatomic1', 'libgomp1'] if ansible_facts.os_family == 'Debian' else ['gcc-libs'] }}"
+    state: present
+  become: true
+
+- name: Check if LM Studio is already installed
+  ansible.builtin.stat:
+    path: "{{ agent_tools_user_home }}/.lmstudio/bin/lms"
+  register: agent_tools_lms
+  become: true
+
+- name: Run the LM Studio installer
+  when: not agent_tools_lms.stat.exists
+  become: true
+  become_user: "{{ agent_tools_user }}"
+  block:
+    - name: Create a file for the LM Studio installer
+      ansible.builtin.tempfile:
+        suffix: .sh
+      register: agent_tools_lms_installer
+
+    - name: Download the LM Studio installer
+      ansible.builtin.get_url:
+        url: https://lmstudio.ai/install.sh
+        dest: "{{ agent_tools_lms_installer.path }}"
+        mode: "0700"
+        force: true
+
+    # path.yml takes care of the PATH
+    - name: Install LM Studio for the account
+      ansible.builtin.command:
+        argv: [bash, "{{ agent_tools_lms_installer.path }}", --no-modify-path]
+        creates: "{{ agent_tools_user_home }}/.lmstudio/bin/lms"
+      environment:
+        HOME: "{{ agent_tools_user_home }}"
+
+  always:
+    - name: Remove the LM Studio installer
+      ansible.builtin.file:
+        path: "{{ agent_tools_lms_installer.path }}"
+        state: absent
+      when: agent_tools_lms_installer.path is defined

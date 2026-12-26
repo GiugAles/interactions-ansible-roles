@@ -15,9 +15,19 @@
 - name: Install Claude Code
   ansible.builtin.include_tasks: install.yml
 
-- name: Put ~/.local/bin on the PATH
+- name: Install LM Studio
+  ansible.builtin.include_tasks: lmstudio.yml
+  when: agent_tools_lmstudio | bool
+
+- name: Install the NVIDIA Container Toolkit
+  ansible.builtin.include_tasks: nvidia_container_toolkit.yml
+  when: agent_tools_nvidia_container_toolkit | bool
+
+- name: Put the tools on the PATH
   ansible.builtin.include_tasks: path.yml
   when: agent_tools_add_to_path | bool
+  vars:
+    agent_tools_path_prefix: "{{ '$HOME/.local/bin' ~ (':$HOME/.lmstudio/bin' if agent_tools_lmstudio | bool else '') }}"
 
 - name: Create the Claude Code directories
   ansible.builtin.file:

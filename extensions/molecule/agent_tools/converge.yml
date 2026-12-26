@@ -2,6 +2,12 @@
 - name: Converge
   hosts: all
   become: true
+  pre_tasks:
+    # For the NVIDIA runtime to be registered with it. It does not run here.
+    - name: Install Docker
+      ansible.builtin.package:
+        name: "{{ 'docker.io' if ansible_facts.os_family == 'Debian' else 'docker' }}"
+        state: present
   roles:
     # The default plugins and CLAUDE.md, and one skill from git
     - role: interactions.roles.agent_tools
@@ -15,3 +21,5 @@
       agent_tools_user: other
       agent_tools_claude_md: ""
       agent_tools_plugins: []
+      agent_tools_lmstudio: false
+      agent_tools_nvidia_container_toolkit: false

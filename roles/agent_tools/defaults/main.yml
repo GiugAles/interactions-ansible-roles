@@ -10,7 +10,15 @@ agent_tools_user_home: "{{ '/root' if agent_tools_user == 'root' else '/home/' ~
 # installation; afterwards Claude Code updates itself.
 agent_tools_claude_code_version: latest
 
-# Put ~/.local/bin on the PATH of bash, zsh and fish
+# LM Studio without its desktop app: the llmster server and the `lms` CLI, for
+# the account. Models are not downloaded.
+agent_tools_lmstudio: true
+
+# Let containers use NVIDIA GPUs. Also registers the runtime with Docker if Docker
+# is installed. The NVIDIA driver is not part of this.
+agent_tools_nvidia_container_toolkit: true
+
+# Put ~/.local/bin and the directory of `lms` on the PATH of bash, zsh and fish
 agent_tools_add_to_path: true
 
 # User-wide CLAUDE.md: a file of this role or an absolute path on the control

@@ -8,7 +8,7 @@ version that every repository pins.
 
 | Role | What it does |
 | --- | --- |
-| `agent_tools` | Claude Code for one account, with user-wide skills, plugins and `CLAUDE.md` |
+| `agent_tools` | Claude Code with user-wide skills, plugins and `CLAUDE.md`, LM Studio, NVIDIA Container Toolkit |
 | `fish` | fish for one account, optionally with oh-my-posh |
 | `krkn` | The krkn chaos engineering operator, its console and `krknctl`, with the clusters it attacks |
 | `minikube_shared` | Keeps one minikube cluster of one account up and its kubeconfig current |

@@ -4,10 +4,10 @@
 # file: on Arch, bash login shells only read .bashrc, which returns early when
 # the shell is not interactive.
 
-- name: Put ~/.local/bin on the PATH of bash and zsh
+- name: Put the tools on the PATH of bash and zsh
   ansible.builtin.lineinfile:
     path: "{{ agent_tools_user_home }}/{{ item }}"
-    line: 'export PATH="$HOME/.local/bin:$PATH"'
+    line: 'export PATH="{{ agent_tools_path_prefix }}:$PATH"'
     insertbefore: BOF
     create: true
     mode: "0644"
@@ -26,11 +26,11 @@
   become: true
   become_user: "{{ agent_tools_user }}"
 
-- name: Put ~/.local/bin on the PATH of fish
+- name: Put the tools on the PATH of fish
   ansible.builtin.copy:
     content: |
       # Managed by Ansible
-      fish_add_path --global "$HOME/.local/bin"
+      fish_add_path --global {{ agent_tools_path_prefix | replace(':', ' ') }}
     dest: "{{ agent_tools_user_home }}/.config/fish/conf.d/agent_tools.fish"
     mode: "0644"
   become: true

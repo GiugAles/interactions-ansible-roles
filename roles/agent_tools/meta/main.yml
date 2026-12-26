@@ -2,7 +2,7 @@
 ---
 galaxy_info:
   author: GiugAles
-  description: Install Claude Code, user-wide skills and CLAUDE.md for one account
+  description: Install Claude Code with skills, LM Studio and the NVIDIA Container Toolkit
   company: ""
   license: MIT-0
   min_ansible_version: "2.15"
