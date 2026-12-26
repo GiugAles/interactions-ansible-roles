@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT-0
+---
+# `claude plugin` fails or does nothing useful on a repeated call, so ask first
+
+- name: Install the plugins for the account
+  become: true
+  become_user: "{{ agent_tools_user }}"
+  environment:
+    HOME: "{{ agent_tools_user_home }}"
+  vars:
+    agent_tools_bin: "{{ agent_tools_user_home }}/.local/bin/claude"
+  block:
+    - name: List the marketplaces
+      ansible.builtin.command:
+        argv: ["{{ agent_tools_bin }}", plugin, marketplace, list, --json]
+      register: agent_tools_marketplaces
+      changed_when: false
+      check_mode: false
+
+    - name: Add the missing marketplaces
+      ansible.builtin.command:
+        argv: ["{{ agent_tools_bin }}", plugin, marketplace, add, "{{ item.source }}"]
+      register: agent_tools_marketplace_add
+      until: agent_tools_marketplace_add is succeeded
+      retries: 3
+      delay: 5
+      changed_when: true
+      loop: "{{ agent_tools_plugins | unique(attribute='marketplace') }}"
+      when: item.marketplace not in (agent_tools_marketplaces.stdout | from_json | map(attribute='name'))
+
+    - name: List the plugins
+      ansible.builtin.command:
+        argv: ["{{ agent_tools_bin }}", plugin, list, --json]
+      register: agent_tools_installed
+      changed_when: false
+      check_mode: false
+
+    - name: Install the missing plugins
+      ansible.builtin.command:
+        argv: ["{{ agent_tools_bin }}", plugin, install, "{{ item.name }}@{{ item.marketplace }}", --scope, user]
+      register: agent_tools_plugin_install
+      until: agent_tools_plugin_install is succeeded
+      retries: 3
+      delay: 5
+      changed_when: true
+      loop: "{{ agent_tools_plugins }}"
+      when: >-
+        item.name ~ '@' ~ item.marketplace not in
+        (agent_tools_installed.stdout | from_json | selectattr('scope', 'equalto', 'user') | map(attribute='id'))

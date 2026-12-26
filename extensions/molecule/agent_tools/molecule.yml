@@ -1,0 +1,23 @@
+---
+# The rest is shared, see .config/molecule/config.yml. This role also supports
+# CachyOS, and a list replaces the shared one, hence all platforms again.
+scenario:
+  name: agent_tools
+platforms:
+  - name: ${MOLECULE_SCENARIO_NAME}-ubuntu2404
+    image: ubuntu:24.04
+    pre_build_image: true
+    command: sleep infinity
+  - name: ${MOLECULE_SCENARIO_NAME}-debian13
+    image: debian:trixie
+    platform: ${MOLECULE_DEBIAN_PLATFORM:-linux/amd64}
+    pre_build_image: true
+    command: sleep infinity
+  - name: ${MOLECULE_SCENARIO_NAME}-arch
+    image: archlinux:latest
+    pre_build_image: true
+    command: sleep infinity
+  - name: ${MOLECULE_SCENARIO_NAME}-cachyos
+    image: cachyos/cachyos:latest
+    pre_build_image: true
+    command: sleep infinity

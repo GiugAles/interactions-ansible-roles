@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: MIT-0
+---
+# .profile for login shells, .bashrc and .zshenv for the others. At the top of the
+# file: on Arch, bash login shells only read .bashrc, which returns early when
+# the shell is not interactive.
+
+- name: Put ~/.local/bin on the PATH of bash and zsh
+  ansible.builtin.lineinfile:
+    path: "{{ agent_tools_user_home }}/{{ item }}"
+    line: 'export PATH="$HOME/.local/bin:$PATH"'
+    insertbefore: BOF
+    create: true
+    mode: "0644"
+  become: true
+  become_user: "{{ agent_tools_user }}"
+  loop:
+    - .profile
+    - .bashrc
+    - .zshenv
+
+- name: Create the fish configuration directory
+  ansible.builtin.file:
+    path: "{{ agent_tools_user_home }}/.config/fish/conf.d"
+    state: directory
+    mode: "0755"
+  become: true
+  become_user: "{{ agent_tools_user }}"
+
+- name: Put ~/.local/bin on the PATH of fish
+  ansible.builtin.copy:
+    content: |
+      # Managed by Ansible
+      fish_add_path --global "$HOME/.local/bin"
+    dest: "{{ agent_tools_user_home }}/.config/fish/conf.d/agent_tools.fish"
+    mode: "0644"
+  become: true
+  become_user: "{{ agent_tools_user }}"

@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT-0
+---
+# tasks file for agent_tools
+
+- name: Install the requirements of the installer and of the plugins
+  ansible.builtin.package:
+    name:
+      - bash
+      - ca-certificates
+      - curl
+      - git
+    state: present
+  become: true
+
+- name: Install Claude Code
+  ansible.builtin.include_tasks: install.yml
+
+- name: Put ~/.local/bin on the PATH
+  ansible.builtin.include_tasks: path.yml
+  when: agent_tools_add_to_path | bool
+
+- name: Create the Claude Code directories
+  ansible.builtin.file:
+    path: "{{ agent_tools_user_home }}/{{ item }}"
+    state: directory
+    mode: "0755"
+  become: true
+  become_user: "{{ agent_tools_user }}"
+  loop:
+    - .claude
+    - .claude/skills
+
+- name: Install the user-wide CLAUDE.md
+  ansible.builtin.copy:
+    src: "{{ agent_tools_claude_md }}"
+    dest: "{{ agent_tools_user_home }}/.claude/CLAUDE.md"
+    mode: "0644"
+    backup: true
+  become: true
+  become_user: "{{ agent_tools_user }}"
+  when: agent_tools_claude_md | length > 0
+
+- name: Install the plugins
+  ansible.builtin.include_tasks: plugins.yml
+  when: agent_tools_plugins | length > 0
+
+- name: Install the skills from git
+  ansible.builtin.include_tasks: skills.yml
+  when: agent_tools_skills | length > 0

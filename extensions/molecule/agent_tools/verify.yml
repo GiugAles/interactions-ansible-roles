@@ -1,0 +1,51 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Find Claude Code on the PATH of a login shell
+      ansible.builtin.command:
+        argv: [su, "-", "{{ item }}", -c, claude --version]
+      register: verify_version
+      changed_when: false
+      failed_when: verify_version.rc != 0 or 'Claude Code' not in verify_version.stdout
+      loop: [tester, other]
+
+    - name: List the plugins
+      ansible.builtin.command:
+        argv: [su, "-", tester, -c, claude plugin list --json]
+      register: verify_plugins
+      changed_when: false
+
+    - name: Check that the default plugins are enabled for the user
+      ansible.builtin.assert:
+        that:
+          - item in (verify_plugins.stdout | from_json | selectattr('scope', 'equalto', 'user')
+            | selectattr('enabled') | map(attribute='id'))
+      loop:
+        - i-have-adhd@i-have-adhd
+        - ste80-humanizer@ste80-humanizer
+
+    - name: Read the CLAUDE.md and the skill
+      ansible.builtin.slurp:
+        src: "/home/tester/.claude/{{ item }}"
+      register: verify_files
+      loop:
+        - CLAUDE.md
+        - skills/from-git/SKILL.md
+
+    - name: Check their content
+      ansible.builtin.assert:
+        that:
+          - "'Conventional' in verify_files.results[0].content | b64decode
+            or 'conventionalcommits' in verify_files.results[0].content | b64decode"
+          - "'name: i-have-adhd' in verify_files.results[1].content | b64decode"
+
+    - name: Check that nothing else was installed for the other account
+      ansible.builtin.stat:
+        path: "/home/other/.claude/{{ item }}"
+      register: verify_other
+      failed_when: verify_other.stat.exists
+      loop:
+        - CLAUDE.md
+        - plugins/installed_plugins.json

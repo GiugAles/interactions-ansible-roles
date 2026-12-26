@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: MIT-0
+---
+# The native installer is the same on every distribution and needs no root
+
+- name: Check if Claude Code is already installed
+  ansible.builtin.stat:
+    path: "{{ agent_tools_user_home }}/.local/bin/claude"
+  register: agent_tools_binary
+  become: true
+
+- name: Run the Claude Code installer
+  when: not agent_tools_binary.stat.exists
+  become: true
+  become_user: "{{ agent_tools_user }}"
+  block:
+    - name: Create a file for the installer
+      ansible.builtin.tempfile:
+        suffix: .sh
+      register: agent_tools_installer
+
+    - name: Download the installer
+      ansible.builtin.get_url:
+        url: https://claude.ai/install.sh
+        dest: "{{ agent_tools_installer.path }}"
+        mode: "0700"
+        force: true
+
+    - name: Install Claude Code for the account
+      ansible.builtin.command:
+        argv:
+          - bash
+          - "{{ agent_tools_installer.path }}"
+          - "{{ agent_tools_claude_code_version }}"
+        creates: "{{ agent_tools_user_home }}/.local/bin/claude"
+      environment:
+        HOME: "{{ agent_tools_user_home }}"
+
+  always:
+    - name: Remove the installer
+      ansible.builtin.file:
+        path: "{{ agent_tools_installer.path }}"
+        state: absent
+      when: agent_tools_installer.path is defined

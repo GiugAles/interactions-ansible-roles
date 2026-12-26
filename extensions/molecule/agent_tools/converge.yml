@@ -1,0 +1,17 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    # The default plugins and CLAUDE.md, and one skill from git
+    - role: interactions.roles.agent_tools
+      agent_tools_user: tester
+      agent_tools_skills:
+        - name: from-git
+          repo: https://github.com/ayghri/i-have-adhd.git
+          path: skills/i-have-adhd
+    # Only the program
+    - role: interactions.roles.agent_tools
+      agent_tools_user: other
+      agent_tools_claude_md: ""
+      agent_tools_plugins: []

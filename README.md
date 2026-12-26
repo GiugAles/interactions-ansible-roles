@@ -8,6 +8,7 @@ version that every repository pins.
 
 | Role | What it does |
 | --- | --- |
+| `agent_tools` | Claude Code for one account, with user-wide skills, plugins and `CLAUDE.md` |
 | `fish` | fish for one account, optionally with oh-my-posh |
 | `krkn` | The krkn chaos engineering operator, its console and `krknctl`, with the clusters it attacks |
 | `minikube_shared` | Keeps one minikube cluster of one account up and its kubeconfig current |
@@ -61,8 +62,9 @@ ansible-galaxy collection install --force /path/to/interactions-ansible-roles
 
 ### Test
 
-`fish`, `oh_my_posh` and `zsh` have [Molecule](https://docs.ansible.com/projects/molecule/) scenarios. They need
-Docker and [uv](https://docs.astral.sh/uv/), and run the working copy on Ubuntu 24.04, Debian 13 and Arch:
+`agent_tools`, `fish`, `oh_my_posh` and `zsh` have [Molecule](https://docs.ansible.com/projects/molecule/) scenarios. They need
+Docker and [uv](https://docs.astral.sh/uv/), and run the working copy on Ubuntu 24.04, Debian 13 and Arch
+(`agent_tools` also on CachyOS):
 
 ```shell
 cd extensions

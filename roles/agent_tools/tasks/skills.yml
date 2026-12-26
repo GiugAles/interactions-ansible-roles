@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT-0
+---
+# The clones live outside ~/.claude/skills, so that only the skill itself is loaded
+
+- name: Clone the skill repositories
+  ansible.builtin.git:
+    repo: "{{ item.repo }}"
+    dest: "{{ agent_tools_user_home }}/.local/share/agent-tools-skills/{{ item.name }}"
+    version: "{{ item.version | default('HEAD') }}"
+  register: agent_tools_clone
+  until: agent_tools_clone is succeeded
+  retries: 3
+  delay: 5
+  become: true
+  become_user: "{{ agent_tools_user }}"
+  loop: "{{ agent_tools_skills }}"
+
+- name: Link the skills
+  ansible.builtin.file:
+    src: >-
+      {{ [agent_tools_user_home, '.local/share/agent-tools-skills', item.name, item.path | default('')]
+         | path_join | regex_replace('/$', '') }}
+    dest: "{{ agent_tools_user_home }}/.claude/skills/{{ item.name }}"
+    state: link
+  become: true
+  become_user: "{{ agent_tools_user }}"
+  loop: "{{ agent_tools_skills }}"

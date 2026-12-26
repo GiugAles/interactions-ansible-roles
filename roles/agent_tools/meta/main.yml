@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT-0
+---
+galaxy_info:
+  author: GiugAles
+  description: Install Claude Code, user-wide skills and CLAUDE.md for one account
+  company: ""
+  license: MIT-0
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - all
+    - name: Debian
+      versions:
+        - all
+    - name: ArchLinux
+      versions:
+        - all
+  galaxy_tags:
+    - claude
+    - ai
+
+dependencies: []
