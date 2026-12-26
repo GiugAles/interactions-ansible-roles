@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: MIT-0
+---
+# tasks file for oh_my_posh
+
+- name: Install curl (required by the installer)
+  ansible.builtin.package:
+    name: curl
+    state: present
+  become: true
+
+- name: Install unzip (required by the installer)
+  ansible.builtin.package:
+    name: unzip
+    state: present
+  become: true
+
+- name: Create oh-my-posh installation directory
+  ansible.builtin.file:
+    path: "{{ oh_my_posh_install_dir }}"
+    state: directory
+    owner: "{{ oh_my_posh_user }}"
+    group: "{{ oh_my_posh_user }}"
+    mode: '0755'
+  become: true
+
+- name: Check if oh-my-posh is already installed
+  ansible.builtin.stat:
+    path: "{{ oh_my_posh_install_dir }}/oh-my-posh"
+  register: oh_my_posh_stat
+  # Other accounts' homes are 0750, so the connecting user cannot see inside.
+  become: true
+
+# Downloaded once and shared by every account; get_url leaves an existing file alone.
+- name: Download the oh-my-posh installer
+  ansible.builtin.get_url:
+    url: https://ohmyposh.dev/install.sh
+    dest: /usr/local/share/oh-my-posh-install.sh
+    mode: '0755'
+  become: true
+  when: not oh_my_posh_stat.stat.exists
+
+- name: Install oh-my-posh using the official installer
+  ansible.builtin.command:
+    cmd: "bash /usr/local/share/oh-my-posh-install.sh -d {{ oh_my_posh_install_dir }}"
+    creates: "{{ oh_my_posh_install_dir }}/oh-my-posh"
+  become: true
+  become_user: "{{ oh_my_posh_user }}"
+  when: not oh_my_posh_stat.stat.exists
+
+- name: Check whether the Meslo Nerd Font is already installed
+  ansible.builtin.find:
+    paths: "{{ oh_my_posh_user_home }}/.local/share/fonts"
+    patterns: "Meslo*"
+    file_type: file
+    # oh-my-posh installs each font family into its own subdirectory.
+    recurse: true
+  register: oh_my_posh_meslo_fonts
+  become: true
+  when: oh_my_posh_install_fonts | bool
+
+- name: Install Nerd Fonts using oh-my-posh CLI
+  ansible.builtin.shell: |
+    export PATH="{{ oh_my_posh_install_dir }}:$PATH"
+    oh-my-posh font install meslo
+  become: true
+  become_user: "{{ oh_my_posh_user }}"
+  when:
+    - oh_my_posh_install_fonts | bool
+    - (oh_my_posh_meslo_fonts.matched | default(0)) == 0
+  # Only reached when the font is missing, so running it really is a change.
+  changed_when: true

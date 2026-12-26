@@ -22,6 +22,13 @@ zsh_user: "{{ ansible_user | default('root') }}"
 zsh_user_home: "{{ ansible_user_dir | default('/home/' + zsh_user) }}"
 ```
 
+### Login Shell
+
+```yaml
+# Turn this off when another role, such as fish, sets the login shell
+zsh_set_login_shell: true
+```
+
 ### Oh-My-Zsh Configuration
 
 ```yaml
@@ -42,8 +49,8 @@ zsh_ohmyzsh_plugins:
 # Enable oh-my-posh (overrides oh-my-zsh theme)
 zsh_enable_ohmyposh: false
 
-# Oh-My-Posh theme to use
-zsh_ohmyposh_theme: "jandedobbeleer"
+# Theme; defaults to oh_my_posh_theme, which the fish role reads too
+zsh_ohmyposh_theme: "{{ oh_my_posh_theme | default('jandedobbeleer') }}"
 ```
 
 ### Font Configuration
@@ -80,7 +87,7 @@ zsh_custom_config: |
 
 ## Dependencies
 
-None.
+`interactions.roles.oh_my_posh`, included when `zsh_enable_ohmyposh` is true.
 
 ## Example Playbook
 
@@ -122,12 +129,12 @@ None.
 
 ## What This Role Does
 
-1. **Installs required packages**: zsh, git, curl, and unzip
+1. **Installs required packages**: zsh, git and curl
 2. **Installs oh-my-zsh**: Downloads and installs oh-my-zsh framework
-3. **Installs oh-my-posh** (optional): Uses official installation script from ohmyposh.dev
+3. **Installs oh-my-posh** (optional): Through the `oh_my_posh` role
 4. **Installs Nerd Fonts** (optional): Uses oh-my-posh CLI to install MesloLGM NF fonts
 5. **Configures .zshrc**: Creates a customized .zshrc file with specified themes and plugins
-6. **Sets default shell**: Changes the user's default shell to zsh
+6. **Sets default shell**: Changes the user's default shell to zsh, unless `zsh_set_login_shell` is false
 7. **Installs additional plugins**: Installs popular zsh plugins like autosuggestions and syntax highlighting
 
 ## Supported Platforms

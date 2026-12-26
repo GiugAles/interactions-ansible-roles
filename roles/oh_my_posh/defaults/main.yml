@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: MIT-0
+---
+# defaults file for oh_my_posh
+
+# Account to install oh-my-posh for
+oh_my_posh_user: "{{ ansible_user | default('root') }}"
+oh_my_posh_user_home: "{{ '/root' if oh_my_posh_user == 'root' else '/home/' ~ oh_my_posh_user }}"
+
+# Directory the binary is installed into
+oh_my_posh_install_dir: "{{ oh_my_posh_user_home }}/.local/bin"
+
+# Install the Meslo Nerd Font, which has the symbols the themes use
+oh_my_posh_install_fonts: true
